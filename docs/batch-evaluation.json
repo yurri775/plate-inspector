@@ -1,0 +1,26 @@
+{
+  "images": 100,
+  "correct_decisions": 100,
+  "defects_accepted": 0,
+  "good_parts_rejected": 0,
+  "review_cases_resolved_without_review": 0,
+  "correct_defect_or_glare_positions": 66,
+  "p95_decode_and_inspect_us": 6894,
+  "expected_to_actual": {
+    "PASS": {
+      "PASS": 34,
+      "REJECT": 0,
+      "REVIEW": 0
+    },
+    "REJECT": {
+      "PASS": 0,
+      "REJECT": 33,
+      "REVIEW": 0
+    },
+    "REVIEW": {
+      "PASS": 0,
+      "REJECT": 0,
+      "REVIEW": 33
+    }
+  }
+}

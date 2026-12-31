@@ -1,4 +1,8 @@
 /build/
 /demo/
 /results.csv
+/sequential.csv
+/parallel.csv
+/video/
+/benchmarks/
 __pycache__/

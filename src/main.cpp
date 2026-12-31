@@ -1,3 +1,5 @@
+#include "inspection.hpp"
+
 #include <algorithm>
 #include <array>
 #include <charconv>
@@ -13,16 +15,6 @@
 #include <vector>
 
 namespace fs = std::filesystem;
-
-struct Image {
-    int width;
-    int height;
-    std::vector<unsigned char> pixels;
-
-    unsigned char at(int x, int y) const {
-        return pixels[static_cast<std::size_t>(y) * width + x];
-    }
-};
 
 std::string read_token(std::istream& input) {
     while (true) {
@@ -124,12 +116,6 @@ Hole inspect_position(const Image& frame, int x, int y) {
     return Hole::uncertain;
 }
 
-struct Verdict {
-    std::string decision;
-    std::string reason;
-    int visible_holes;
-};
-
 Verdict inspect(const Image& frame) {
     std::array<Hole, nominal_positions.size()> states{};
     std::transform(nominal_positions.begin(), nominal_positions.end(), states.begin(),
@@ -208,11 +194,15 @@ int run(const fs::path& directory, const fs::path& report) {
 }
 
 int main(int argc, char** argv) {
-    if (argc != 5 || std::string(argv[1]) != "--input" || std::string(argv[3]) != "--output") {
-        std::cerr << "Usage: inspect --input <frames-directory> --output <report.csv>\n";
-        return 2;
-    }
     try {
+        if (argc > 1 && std::string(argv[1]) == "video") {
+            return run_video_cli(argc, argv);
+        }
+        if (argc != 5 || std::string(argv[1]) != "--input" || std::string(argv[3]) != "--output") {
+            std::cerr << "Usage: inspect --input <frames-directory> --output <report.csv>\n"
+                      << "       inspect video --input <clip.y4m> --output <report.csv>\n";
+            return 2;
+        }
         return run(argv[2], argv[4]);
     } catch (const std::exception& error) {
         std::cerr << "inspect: " << error.what() << '\n';

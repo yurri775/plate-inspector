@@ -18,3 +18,23 @@ jobs:
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
       - run: cmake --build build --parallel
       - run: ctest --test-dir build --output-on-failure
+      - name: Run and summarise the video benchmark
+        if: matrix.compiler == 'g++'
+        run: |
+          python3 tools/generate_demo.py --out demo
+          python3 tools/benchmark_video.py --inspect build/inspect
+          {
+            echo '## Plate Inspector video benchmark'
+            echo 'Median of five trials per mode on this runner. The input is synthetic.'
+            echo
+            echo '```json'
+            python3 -c 'import json; d=json.load(open("benchmarks/summary.json")); print(json.dumps({"batch_medians": {key: value["median_over_trials"] for key, value in d["batch"]["modes"].items()}, "overload": d["overload"]}, indent=2))'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish benchmark reports
+        if: matrix.compiler == 'g++'
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-benchmark-gcc
+          path: benchmarks/
+          if-no-files-found: error
